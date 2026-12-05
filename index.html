@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ferry referral leakage calculator · concept by Dhruv Paleja</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A working calculator that shows a health system, in 10 seconds, how many referred visits never happen and what Ferry gets back.">
+<meta property="og:title" content="What Ferry is worth to a health system, in 10 seconds">
+<meta property="og:image" content="https://dhruvpaleja.github.io/ferry-by-dhruv/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#2c967d;--dk:#1c6252;--mint:#75d7c0;--soft:#ebf9f6;--ink:#0f1f1b;--mute:#557069;--line:#d7ece6}
+*{box-sizing:border-box}body{margin:0;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+.serif{font-family:'PT Serif',Georgia,serif}
+.top{background:var(--dk);color:#fff;padding:22px 24px 70px}
+.w{max-width:1140px;margin:0 auto}
+.brand{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px}
+.brand span{font-weight:400;opacity:.8;font-size:13px}
+.tag{display:inline-block;margin-top:42px;background:rgba(117,215,192,.18);color:var(--mint);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500}
+h1{font-family:'PT Serif',serif;font-weight:400;font-size:clamp(34px,5vw,58px);line-height:1.08;margin:16px 0 14px;max-width:900px}
+h1 em{font-style:normal;color:var(--mint)}
+.sub{font-size:19px;opacity:.88;max-width:720px;margin:0}
+.calc{display:grid;grid-template-columns:1.05fr 1fr;gap:0;margin-top:40px;background:#fff;color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.28)}
+@media(max-width:880px){.calc{grid-template-columns:1fr}}
+.in{padding:28px 30px}
+.in h3,.out h3{margin:0 0 18px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.f{margin-bottom:20px}
+.f label{display:flex;justify-content:space-between;font-weight:500;font-size:15px;margin-bottom:8px}
+.f label b{color:var(--g);font-size:17px}
+.f small{display:block;color:var(--mute);font-size:12px;margin-top:5px}
+input[type=range]{width:100%;accent-color:var(--g)}
+.out{background:var(--soft);padding:28px 30px;display:flex;flex-direction:column}
+.big{font-family:'PT Serif',serif;font-size:clamp(44px,5vw,64px);color:var(--dk);line-height:1;margin:4px 0 6px}
+.bl{color:var(--mute);font-size:15px;margin-bottom:22px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.k b{display:block;font-family:'PT Serif',serif;font-size:28px;color:var(--ink);font-weight:400}
+.k span{font-size:13px;color:var(--mute)}
+.bar{margin:22px 0 6px;height:14px;border-radius:999px;background:#fff;border:1px solid var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.share{margin-top:auto;padding-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:var(--g);color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 15px 'DM Sans',sans-serif;cursor:pointer;text-decoration:none}
+.btn.o{background:#fff;color:var(--dk);border:1px solid var(--line)}
+section{padding:70px 24px;border-bottom:1px solid var(--line)}
+h2{font-family:'PT Serif',serif;font-weight:400;font-size:36px;margin:0 0 10px}
+.lead{color:var(--mute);font-size:17px;max-width:720px;margin:0 0 26px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:880px){.ba{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card .lab{padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.card img{display:block;width:100%}
+.card p{margin:0;padding:14px 16px;color:var(--mute);font-size:15px}
+.bad{color:#c0392b}.good{color:var(--g)}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.u{background:var(--soft);border-radius:16px;padding:20px}.u b{display:block;font-size:17px;margin-bottom:6px}.u p{margin:0;color:var(--mute);font-size:15px}
+.cta{background:var(--ink);color:#fff;border-radius:22px;padding:30px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+.cta p{margin:0;font-size:18px;max-width:660px}
+footer{padding:26px 24px 44px;color:var(--mute);font-size:13px}
+footer a{color:var(--g)}
+</style></head><body>
+<div class="top"><div class="w">
+ <div class="brand"><span style="font-weight:700;opacity:1;font-size:18px">Ferry<span style="font-weight:400;opacity:1;font-size:18px">Health</span></span><span>concept · not an official Ferry page</span></div>
+ <span class="tag">For health systems · try it, every slider works</span>
+ <h1>How many of your referrals <em>never become a visit?</em></h1>
+ <p class="sub">A buyer at a health system can't feel “AI concierge navigation”. They can feel a number. Move the sliders to their size and Ferry's value shows up in 10 seconds.</p>
+ <div class="calc">
+  <div class="in"><h3>Your health system</h3>
+   <div class="f"><label>Outbound referrals per month <b id="vR"></b></label><input id="R" type="range" min="100" max="20000" step="100" value="3000"></div>
+   <div class="f"><label>Share that never get scheduled <b id="vL"></b></label><input id="L" type="range" min="5" max="60" step="1" value="30"><small>Your estimate. Use the number from your own referral reports.</small></div>
+   <div class="f"><label>Average value of a completed visit <b id="vV"></b></label><input id="V" type="range" min="50" max="2000" step="10" value="300"><small>Placeholder. Swap in your own figure.</small></div>
+   <div class="f"><label>Of those, share Ferry gets booked <b id="vF"></b></label><input id="F" type="range" min="10" max="90" step="5" value="50"><small>Assumption to test in a pilot.</small></div>
+   <div class="f"><label>Case-manager hours saved per hand-off <b id="vH"></b></label><input id="H" type="range" min="0" max="4" step="0.25" value="2"><small>2 hours comes from a case manager quoted on ferry.health.</small></div>
+  </div>
+  <div class="out"><h3>What comes back each year</h3>
+   <div class="big" id="oRev">$0</div><div class="bl">in visits that were referred but never happened, now booked</div>
+   <div class="row">
+    <div class="k"><b id="oVis">0</b><span>extra completed visits / year</span></div>
+    <div class="k"><b id="oHrs">0</b><span>case-manager hours freed / year</span></div>
+   </div>
+   <div class="bar"><i id="b1" style="background:var(--dk)"></i><i id="b2" style="background:var(--mint)"></i><i id="b3" style="background:#f3c9c1"></i></div>
+   <div class="legend"><span style="--c:var(--dk)">scheduled today</span><span style="--c:var(--mint)">recovered by Ferry</span><span style="--c:#f3c9c1">still lost</span></div>
+   <div class="share"><button class="btn" id="copy">Copy link with these numbers</button><a class="btn o" href="https://ferry.health/">Talk to Ferry</a></div>
+  </div>
+ </div>
+</div></div>
+
+<section><div class="w">
+ <h2>Where it would live</h2>
+ <p class="lead">Ferry.health speaks to patients first: the hero asks for a phone number. A health-system buyer has to scroll past the patient demo to find their part, and when they get there it's testimonials, with no number of their own.</p>
+ <div class="ba">
+  <div class="card"><div class="lab bad">● Today · ferry.health hero</div><img src="before.jpg" alt="Ferry homepage hero"><p>Built for a patient trying the demo. Nothing yet answers a buyer's first question: what is this worth to us?</p></div>
+  <div class="card"><div class="lab good">● Added · a buyer's own number</div><div style="background:var(--dk);color:#fff;padding:26px 22px;aspect-ratio:922/383;display:flex;flex-direction:column;justify-content:center"><div class="serif" style="font-size:clamp(20px,2.6vw,30px);line-height:1.15">“3,000 referrals a month, 30% lost.<br><span style="color:var(--mint)">Ferry books half of them back: $1.6M a year.</span>”</div><div style="margin-top:12px;opacity:.75;font-size:14px">At /health-systems, and as a link reps send after a demo call.</div></div><p>Same tool, linked from the health-systems section, plus one link a rep can send after a call.</p></div>
+ </div>
+</div></section>
+
+<section><div class="w">
+ <h2>How your team would use it</h2>
+ <div class="uses">
+  <div class="u"><b>On the site</b><p>A "What's Ferry worth to you?" button in the health-systems and payers sections.</p></div>
+  <div class="u"><b>After a demo call</b><p>The rep sets the sliders to the prospect's numbers and sends the link. Their numbers are saved in the URL.</p></div>
+  <div class="u"><b>Pilot proposals</b><p>Swap the assumptions for real pilot data once the first results come in.</p></div>
+  <div class="u"><b>Payers version</b><p>Same idea for members: calls avoided, in-network visits booked, directory errors caught.</p></div>
+ </div>
+</div></section>
+
+<section style="border:0"><div class="w">
+ <div class="cta"><p>I'm Dhruv. I've shipped web apps for 5 years in TypeScript, React, Next.js and Node, and I build AI agents and MCP servers. Happy to build the real version into your Framer site with your team. Remote, can start now.</p><a class="btn" href="https://dhruvpaleja.vercel.app">See my work</a></div>
+</div></section>
+
+<footer><div class="w">Unsolicited concept by <a href="https://dhruvpaleja.vercel.app">Dhruv Paleja</a>, not affiliated with Ferry Health. Every default in the calculator is a placeholder for the buyer to change, apart from the 2-hour figure, which comes from a case-manager quote on ferry.health (checked 5 Dec 2026). No data leaves this page.</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);const ids=['R','L','V','F','H'];
+const q=new URLSearchParams(location.hash.slice(1));ids.forEach(i=>{if(q.get(i))$(i).value=q.get(i)});
+const n=x=>Math.round(x).toLocaleString('en-US');
+const money=x=>x>=1e6?'$'+(x/1e6).toFixed(1)+'M':x>=1e3?'$'+Math.round(x/1e3)+'K':'$'+n(x);
+function run(){const R=+$('R').value,L=+$('L').value/100,V=+$('V').value,F=+$('F').value/100,H=+$('H').value;
+ $('vR').textContent=n(R);$('vL').textContent=Math.round(L*100)+'%';$('vV').textContent='$'+n(V);$('vF').textContent=Math.round(F*100)+'%';$('vH').textContent=H+' h';
+ const lost=R*L*12,rec=lost*F;$('oVis').textContent=n(rec);$('oRev').textContent=money(rec*V);$('oHrs').textContent=n(rec*H);
+ $('b1').style.width=(1-L)*100+'%';$('b2').style.width=L*F*100+'%';$('b3').style.width=L*(1-F)*100+'%';
+ history.replaceState(null,'','#'+ids.map(i=>i+'='+$(i).value).join('&'));}
+ids.forEach(i=>$(i).addEventListener('input',run));run();
+$('copy').onclick=()=>{navigator.clipboard.writeText(location.href);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy link with these numbers',1500)};
+</script>
+</body></html>
